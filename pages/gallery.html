@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фотогалерея</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .gallery-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .main-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .thumbnails {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .thumb {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: transform 0.2s, opacity 0.2s;
+            border: 2px solid transparent;
+        }
+        .thumb:hover {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+        .thumb.active {
+            border-color: #007bff;
+            box-shadow: 0 0 5px #007bff;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="gallery-container">
+        <h1>Моя галерея</h1>
+        <img id="mainImage" class="main-image" src="https://picsum.photos/id/1015/600/400" alt="Главное изображение">
+        
+        <div class="thumbnails" id="thumbnails"></div>
+        
+        <div class="nav-buttons">
+            <button id="prevBtn">◀ Предыдущее</button>
+            <button id="nextBtn">Следующее ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // Массив URL изображений (можно заменить на свои)
+        const images = [
+            "https://picsum.photos/id/1015/600/400",
+            "https://picsum.photos/id/1018/600/400", 
+            "https://picsum.photos/id/104/600/400",
+            "https://picsum.photos/id/106/600/400",
+            "https://picsum.photos/id/107/600/400",
+            "https://picsum.photos/id/116/600/400"
+        ];
+
+        let currentIndex = 0;
+        const mainImage = document.getElementById("mainImage");
+        const thumbnailsContainer = document.getElementById("thumbnails");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        // Функция обновления главного изображения
+        function updateMainImage() {
+            mainImage.src = images[currentIndex];
+            // Обновляем активный класс у миниатюр
+            document.querySelectorAll('.thumb').forEach((thumb, idx) => {
+                if (idx === currentIndex) {
+                    thumb.classList.add('active');
+                } else {
+                    thumb.classList.remove('active');
+                }
+            });
+        }
+
+        // Функция создания миниатюр
+        function createThumbnails() {
+            images.forEach((imgSrc, index) => {
+                const thumb = document.createElement("img");
+                thumb.src = imgSrc;
+                thumb.alt = `Миниатюра ${index + 1}`;
+                thumb.classList.add("thumb");
+                if (index === currentIndex) thumb.classList.add("active");
+                thumb.addEventListener("click", () => {
+                    currentIndex = index;
+                    updateMainImage();
+                });
+                thumbnailsContainer.appendChild(thumb);
+            });
+        }
+
+        // Переключение вперед
+        function nextImage() {
+            currentIndex = (currentIndex + 1) % images.length;
+            updateMainImage();
+        }
+
+        // Переключение назад
+        function prevImage() {
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateMainImage();
+        }
+
+        // Назначение обработчиков событий
+        prevBtn.addEventListener("click", prevImage);
+        nextBtn.addEventListener("click", nextImage);
+
+        // Инициализация галереи
+        createThumbnails();
+        updateMainImage();
+    </script>
+</body>
+</html>
+
